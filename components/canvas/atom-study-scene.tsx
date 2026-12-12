@@ -16,10 +16,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { advanceModelMotion, nucleusLayout, type ModelMotion } from "@/lib/model-motion";
 import IllustrativeElectronCloud from "./illustrative-electron-cloud";
-import {
-  sampleAtomInspection,
-  type AtomInspectionFrame,
-} from "@/lib/atom-inspection-timeline";
+import { sampleAtomInspection, type AtomInspectionFrame } from "@/lib/atom-inspection-timeline";
 
 interface Props {
   atomicNumber: number;
@@ -89,8 +86,7 @@ function Shell({
       selectedHaloMaterial.current.opacity =
         0.23 * inspectionFrame.shellOpacity * (inspection?.opacity ?? 1);
     if (electronMaterial.current)
-      electronMaterial.current.opacity =
-        inspectionFrame.shellOpacity * (inspection?.opacity ?? 1);
+      electronMaterial.current.opacity = inspectionFrame.shellOpacity * (inspection?.opacity ?? 1);
     if (!electrons.current) return;
     const angle = (state.time * (index % 2 ? -0.32 : 0.4)) / (1 + index * 0.32);
     for (let i = 0; i < count; i++) {
