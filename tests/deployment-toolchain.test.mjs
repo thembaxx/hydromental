@@ -61,7 +61,17 @@ test("the actual locked CLI keeps authenticated smoke options compatible with na
 });
 test("the locked CLI uses the patched HTTP client for its fetch/Agent/FormData APIs", async () => {
   const { fetch, Agent, FormData } = fromCli("undici");
-  assert.equal(fromCli("undici/package.json").version, "6.29.1");
+  // Patched lines: undici 6.29.1+ and 7.30.1+ (see pnpm-workspace.yaml
+  // overrides). Which one CLI resolution lands on depends on pnpm dedupe,
+  // so assert the patched range instead of one exact build.
+  const undiciVersion = fromCli("undici/package.json").version;
+  const [major, minor, patch] = undiciVersion.split(".").map(Number);
+  assert.ok(
+    (major === 6 && (minor > 29 || (minor === 29 && patch >= 1))) ||
+      (major === 7 && (minor > 30 || (minor === 30 && patch >= 1))) ||
+      major > 7,
+    `expected advisory-patched undici (>=6.29.1 or >=7.30.1), got ${undiciVersion}`,
+  );
   const server = createServer(async (request, response) => {
     let size = 0;
     for await (const chunk of request) size += chunk.length;
