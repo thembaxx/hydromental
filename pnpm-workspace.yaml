@@ -1,13 +1,24 @@
 packages:
   - .
 minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - tar@8.1.8
+  - minimatch@11.0.13
 allowBuilds:
   esbuild: true
 # Keep deployment tooling inside the audited lockfile. Compatible patched releases
 # replace the vulnerable transitive versions pinned by the Vercel CLI builders.
 overrides:
-  tar: 7.5.22
+  # tar 7.5.x line has advisories fixed only in 8.0.2+; the previous 7.5.22 pin
+  # kept the Vercel builders on a vulnerable line. tar 8 keeps the extract/list
+  # API @mapbox/node-pre-gyp (via @vercel/nft) uses; covered by
+  # deployment-toolchain.test.mjs.
+  tar: ^8.1.8
   smol-toml: 1.9.1
+  # @vercel/cli-support pins undici ^5; every 5.x is below the fixed 6.29.1.
+  # Same fetch/Agent compat surface as the vercel>undici overrides below.
+  # Parent-scoped (not undici@5) so vercel's own undici resolution is untouched.
+  "@vercel/cli-support>undici": 6.29.1
   undici@6: 6.29.1
   undici@7: 7.30.1
   # All locked Vercel CLI copies must use the advisory-patched Zod release.
@@ -21,7 +32,15 @@ overrides:
   "@vercel/node>undici": 6.29.1
   "@fastify/busboy": 3.2.3
   js-yaml@4: 4.3.2
-  minimatch@10: 10.2.6
+  # minimatch advisories are fixed in 11.0.10+; glob consumers use the named
+  # minimatch export, which v11 keeps. Covered by the toolchain test.
+  minimatch@10: ^11.0.10
+  # glob <=14.0.5 advisories fixed in 14.0.6+; the locked glob@13 consumers
+  # (Vercel builders) use the promise API glob 14 keeps.
+  glob@13: ^14.0.9
+  # glob 14.0.9 resolved minimatch 11.0.8 (advisory fixed in 11.0.10+);
+  # pin just that instance forward within the v11 line glob uses.
+  "minimatch@11.0.8": ^11.0.13
   path-to-regexp@6: 6.3.0
   path-to-regexp@8: 8.4.2
   ajv@8: 8.20.0
